@@ -1,0 +1,10 @@
+.venv
+.git
+.gitignore
+.idea
+.env
+.flake8
+__pycache__
+*.pyc
+*.pyo
+.pytest_cache
