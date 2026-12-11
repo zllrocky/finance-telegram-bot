@@ -1,0 +1,6 @@
+.env
+.dockerignore
+.venv/
+.idea/
+__pycache__/
+*.pyc
