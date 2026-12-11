@@ -1,24 +1,20 @@
 import asyncio
-import logging
-import os
 
 from aiogram import Bot, Dispatcher
 from aiogram.fsm.storage.memory import MemoryStorage
 
-from dotenv import find_dotenv, load_dotenv
-load_dotenv(find_dotenv())
-
+from core.config import get_settings, setup_logging
 from handlers import router
-
-logging.basicConfig(level=logging.INFO)
+from core.db import async_session_maker
+from core.middlewares import DbSessionMiddleware
 
 
 async def main() -> None:
-    token = os.getenv('BOT_TOKEN')
-    if not token:
-        raise RuntimeError('Задай переменную окружения BOT_TOKEN')
-    bot = Bot(token=token)
+    settings = get_settings()
+    setup_logging(settings.LOG_LEVEL)
+    bot = Bot(token=settings.TELEGRAM_BOT_TOKEN)
     dp = Dispatcher(storage=MemoryStorage())
+    dp.update.middleware(DbSessionMiddleware(session_pool=async_session_maker))
     dp.include_router(router)
     await dp.start_polling(bot)
 
