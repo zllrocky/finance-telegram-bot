@@ -1,18 +1,37 @@
-from aiogram.types import (InlineKeyboardButton,
-                           InlineKeyboardMarkup, ReplyKeyboardMarkup, KeyboardButton)
-from constants import (choice_statistic, choice_type, choice_add_type,
-                       choice_category_expenses, choice_limits, choice_del_or_edit, choice_edit)
-from database import USER_CATEGORIES
+from collections.abc import Sequence
+
+from aiogram.types import (
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+    KeyboardButton,
+    ReplyKeyboardMarkup,
+)
+
+from constants import (
+    choice_add_type,
+    choice_del_or_edit,
+    choice_edit,
+    choice_limits,
+    choice_statistic,
+    choice_type,
+)
+from models import Category
 
 
 def main_keyboard() -> ReplyKeyboardMarkup:
     return ReplyKeyboardMarkup(
         keyboard=[
-            [KeyboardButton(text='Добавить транзакцию💰'), KeyboardButton(text='Статистика транзакций📊')],
-            [KeyboardButton(text='История🕒'), KeyboardButton(text='Настройки⚙️')],
-            [KeyboardButton(text='Информация по доступным командамℹ️')]
+            [
+                KeyboardButton(text='Добавить транзакцию💰'),
+                KeyboardButton(text='Статистика транзакций📊'),
+            ],
+            [
+                KeyboardButton(text='История🕒'),
+                KeyboardButton(text='Настройки⚙️'),
+            ],
+            [KeyboardButton(text='Информация по доступным командамℹ️')],
         ],
-        resize_keyboard=True
+        resize_keyboard=True,
     )
 
 
@@ -25,20 +44,34 @@ def category_transaction_keyboard() -> InlineKeyboardMarkup:
     )
 
 
-def category_keyboard_income(user_id) -> InlineKeyboardMarkup:
+def category_keyboard_income(
+    categories: Sequence[Category],
+) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         inline_keyboard=[
-            [InlineKeyboardButton(text=title, callback_data=f'income_cat:{key}')]
-            for key, title in USER_CATEGORIES.get(user_id, {}).items() if 'income' in key
+            [
+                InlineKeyboardButton(
+                    text=cat.name,
+                    callback_data=f'income_cat:{cat.id}',
+                )
+            ]
+            for cat in categories
         ]
     )
 
 
-def category_keyboard_expenses(user_id) -> InlineKeyboardMarkup:
+def category_keyboard_expenses(
+    categories: Sequence[Category],
+) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         inline_keyboard=[
-            [InlineKeyboardButton(text=title, callback_data=f'expenses_cat:{key}')]
-            for key, title in USER_CATEGORIES.get(user_id, {}).items() if 'expenses' in key
+            [
+                InlineKeyboardButton(
+                    text=cat.name,
+                    callback_data=f'expenses_cat:{cat.id}',
+                )
+            ]
+            for cat in categories
         ]
     )
 
@@ -61,11 +94,18 @@ def limits_keyboard() -> InlineKeyboardMarkup:
     )
 
 
-def limits_for_category_keyboard(user_id) -> InlineKeyboardMarkup:
+def limits_for_category_keyboard(
+    categories: Sequence[Category],
+) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         inline_keyboard=[
-            [InlineKeyboardButton(text=title, callback_data=f'limits_category:{key}')]
-            for key, title in USER_CATEGORIES.get(user_id, choice_category_expenses).items() if 'expenses' in key
+            [
+                InlineKeyboardButton(
+                    text=cat.name,
+                    callback_data=f'limits_category:{cat.id}',
+                )
+            ]
+            for cat in categories
         ]
     )
 
@@ -79,20 +119,34 @@ def create_category_type_keyboard() -> InlineKeyboardMarkup:
     )
 
 
-def del_category_keyboard(user_id) -> InlineKeyboardMarkup:
+def del_category_keyboard(
+    categories: Sequence[Category],
+) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         inline_keyboard=[
-            [InlineKeyboardButton(text=title, callback_data=f'del_cat:{key}')]
-            for key, title in USER_CATEGORIES.get(user_id, {}).items()
+            [
+                InlineKeyboardButton(
+                    text=cat.name,
+                    callback_data=f'del_cat:{cat.id}',
+                )
+            ]
+            for cat in categories
         ]
     )
 
 
-def edit_category_keyboard(user_id) -> InlineKeyboardMarkup:
+def edit_category_keyboard(
+    categories: Sequence[Category],
+) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         inline_keyboard=[
-            [InlineKeyboardButton(text=title, callback_data=f'edit_cat:{key}')]
-            for key, title in USER_CATEGORIES.get(user_id, {}).items()
+            [
+                InlineKeyboardButton(
+                    text=cat.name,
+                    callback_data=f'edit_cat:{cat.id}',
+                )
+            ]
+            for cat in categories
         ]
     )
 
@@ -100,7 +154,12 @@ def edit_category_keyboard(user_id) -> InlineKeyboardMarkup:
 def history_keyboard() -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         inline_keyboard=[
-            [InlineKeyboardButton(text=title, callback_data=f'history_del_edit:{key}')]
+            [
+                InlineKeyboardButton(
+                    text=title,
+                    callback_data=f'history_del_edit:{key}',
+                )
+            ]
             for key, title in choice_del_or_edit.items()
         ]
     )
@@ -115,10 +174,17 @@ def edit_history_keyboard() -> InlineKeyboardMarkup:
     )
 
 
-def change_history_category_keyboard(user_id) -> InlineKeyboardMarkup:
+def change_history_category_keyboard(
+    categories: Sequence[Category],
+) -> InlineKeyboardMarkup:
     return InlineKeyboardMarkup(
         inline_keyboard=[
-            [InlineKeyboardButton(text=title, callback_data=f'edit_history:{key}')]
-            for key, title in USER_CATEGORIES.get(user_id, {}).items()
+            [
+                InlineKeyboardButton(
+                    text=cat.name,
+                    callback_data=f'edit_history_cat:{cat.id}',
+                )
+            ]
+            for cat in categories
         ]
     )
