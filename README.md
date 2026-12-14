@@ -1,81 +1,85 @@
 # Telegram Finance Bot
 
-Асинхронный Telegram-бот для учёта личных доходов и расходов с хранением данных в PostgreSQL, автоматическими миграциями и развёртыванием через Docker Compose.
+Asynchronous Telegram bot for tracking personal income and expenses with PostgreSQL storage, automated database migrations, and Docker Compose deployment.
 
-## Функционал
-- Учёт доходов и расходов с точностью до копеек (`Decimal` / `NUMERIC(10, 2)`).
-- Базовый набор категорий при первом запуске (`/start`), а также создание, переименование и удаление пользовательских категорий.
-- Установка общего месячного лимита и индивидуальных лимитов по категориям с уведомлением при превышении.
-- Статистика: расходы за день, за месяц, по категориям и общий баланс за всё время.
-- Просмотр последних операций, редактирование суммы или категории и удаление транзакций по ID.
+## Features
 
-## Стек технологий
-- **Python 3.14**, **aiogram 3** (FSM, Router, Middleware)
-- **PostgreSQL 15**, **SQLAlchemy 2.0** (асинхронная работа через `asyncpg`)
-- **Alembic** (управление миграциями БД)
-- **Pydantic Settings** (валидация конфигурации из `.env`)
-- **Docker** & **Docker Compose** (`db`, `migrate`, `backend`)
+- Accurate income and expense tracking down to cents (`Decimal` / `NUMERIC(10, 2)`).
+- Default set of categories on first launch (`/start`), as well as creating, renaming, and deleting custom categories.
+- Configurable total monthly budget limit and individual category limits with alerts when exceeded.
+- Financial statistics: daily expenses, monthly expenses, breakdown by category, and overall all-time balance.
+- Viewing recent transactions, editing transaction amount or category, and deleting entries by ID.
 
-## Структура проекта
+## Tech Stack
+
+- **Language & Framework:** Python 3.14, aiogram 3 (FSM, Router, Middleware)
+- **Database & ORM:** PostgreSQL 15, SQLAlchemy 2.0 (async via `asyncpg`)
+- **Migrations:** Alembic
+- **Configuration:** Pydantic Settings (`.env` validation)
+- **Containerization:** Docker & Docker Compose (`db`, `migrate`, `backend`)
+
+## Project Structure
+
 ```text
-├── alembic/               # Конфигурация и файлы миграций БД
+├── alembic/               # Database migration configuration and versions
 ├── core/
-│   ├── config.py          # Настройки приложения и БД (Pydantic)
-│   ├── db.py              # Асинхронный движок и фабрика сессий SQLAlchemy
-│   └── middlewares.py     # Инъекция AsyncSession в хендлеры
-├── app.py                 # Точка входа и запуск polling
-├── constants.py           # Базовые справочники категорий и кнопок
-├── handlers.py            # Обработчики команд, сообщений и callback-кнопок
-├── keyboards.py           # Reply и Inline клавиатуры
-├── models.py              # ORM-модели (User, Category, Transaction)
-├── services.py            # Бизнес-логика и SQL-запросы к БД
-├── states.py              # Состояния FSM
-├── Dockerfile             # Образ приложения
-├── docker-compose.yaml    # Оркестрация БД, миграций и бота
-├── requirements.txt       # Основные зависимости для продакшена
-└── requirements-dev.txt   # Зависимости для разработки (flake8 и др.)
+│   ├── config.py          # Application and database settings (Pydantic)
+│   ├── db.py              # Async SQLAlchemy engine and session factory
+│   └── middlewares.py     # AsyncSession injection into handlers
+├── app.py                 # Entry point and polling startup
+├── constants.py           # Default categories and button labels
+├── handlers.py            # Command, message, and callback query handlers
+├── keyboards.py           # Reply and Inline keyboards
+├── models.py              # ORM models (User, Category, Transaction)
+├── services.py            # Business logic and database queries
+├── states.py              # FSM states
+├── Dockerfile             # Application container image
+├── docker-compose.yaml    # Orchestration for DB, migrations, and bot
+├── requirements.txt       # Production dependencies
+└── requirements-dev.txt   # Development dependencies (flake8, etc.)
 ```
 
-## Запуск проекта (Docker Compose)
+## Getting Started (Docker Compose)
 
-1. Клонируйте репозиторий:
+1. **Clone the repository:**
    ```bash
    git clone [https://github.com/zllrocky/finance-telegram-bot.git](https://github.com/zllrocky/finance-telegram-bot.git)
    cd finance-telegram-bot
    ```
 
-2. Создайте файл `.env` на основе шаблона и укажите свой `TELEGRAM_BOT_TOKEN` и пароль для БД:
+2. **Configure environment variables:**
+   Create a `.env` file from the template and set your `TELEGRAM_BOT_TOKEN` and database password:
    ```bash
    cp .env.example .env
    ```
 
-3. Соберите образы и запустите контейнеры:
+3. **Build images and start containers:**
    ```bash
    docker compose up -d --build
    ```
-   Compose автоматически дождётся готовности PostgreSQL (`healthcheck`), применит миграции через одноразовый сервис `migrate` (`alembic upgrade head`) и запустит бота (`backend`).
+   Docker Compose automatically waits for PostgreSQL to pass its `healthcheck`, applies migrations via the one-off `migrate` service (`alembic upgrade head`), and starts the bot (`backend`).
 
-4. Проверка логов:
+4. **Check logs:**
    ```bash
    docker compose logs -f backend
    ```
 
-## Локальная разработка и миграции
+## Local Development & Migrations
 
-Установка зависимостей для разработки:
-```bash
-python -m venv .venv
-source .venv/bin/activate  # для Windows: .\.venv\Scripts\Activate.ps1
-pip install -r requirements-dev.txt
-```
+- **Install development dependencies:**
+  ```bash
+  python -m venv .venv
+  source .venv/bin/activate  # For Windows: .\.venv\Scripts\Activate.ps1
+  pip install -r requirements-dev.txt
+  ```
 
-Создание новой миграции после изменения `models.py`:
-```bash
-docker compose run --rm migrate alembic revision --autogenerate -m "describe changes"
-docker compose up -d
-```
+- **Generate a new migration after updating `models.py`:**
+  ```bash
+  docker compose run --rm migrate alembic revision --autogenerate -m "describe changes"
+  docker compose up -d
+  ```
 
-Проверка стиля кода:
-```bash
-flake8
-```
+- **Run linter:**
+  ```bash
+  flake8
+  ```
